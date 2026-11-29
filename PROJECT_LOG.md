@@ -10,6 +10,13 @@
 
 ## Milestone 3 — Shopping assistant and handover
 - Goal: Local recommendations, optional low-cost AI, tests, setup documentation.
-- Status: Planned.
+- Status: Local recommendations and optional Gemini API code built; parser tests and local HTTP sample flow tested. Live Gemini awaits owner key. README includes start-to-finish setup.
+
+## Verification record (2026-11-29)
+- `python3 -m unittest discover -s tests -v`: 3 passed.
+- Python compile check: passed with a temporary pycache location.
+- Local HTTP: empty state, sample import, active feed, expired/all view, and running-shoes assistant response passed.
+- Gmail OAuth and Gemini: not run; no account credentials or API key are present.
+- GitHub publishing: not run; this repository has no remote configured.
 
 This log records what was actually built and tested. Live Gmail and Gemini checks require the owner's credentials and are recorded separately from local tests.

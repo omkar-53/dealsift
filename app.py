@@ -19,6 +19,20 @@ from storage import get_setting, list_deals, set_hidden
 
 ROOT = Path(__file__).parent
 CSRF = secrets.token_urlsafe(24)
+
+
+def load_env():
+    """Read a tiny local .env file without adding a package dependency."""
+    path = ROOT / ".env"
+    if path.exists():
+        for line in path.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, value = line.split("=", 1)
+                os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env()
 PORT = int(os.environ.get("PORT", "8000"))
 
 

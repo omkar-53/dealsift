@@ -5,7 +5,7 @@ import os
 import re
 from urllib.request import Request, urlopen
 
-from deals import deal_score
+from deals import deal_score, query_matches
 from storage import list_deals
 
 
@@ -16,7 +16,10 @@ def recommend(question):
     budget = re.search(r"(?:under|below|less than|budget(?: of)?)\s*\$?\s*(\d+)", question, re.I)
     budget_value = int(budget.group(1)) if budget else None
     # Minimum order requirement is not a product price. Do not infer one.
-    ranked = sorted(deals, key=lambda d: deal_score(d, question), reverse=True)[:5]
+    matches = [deal for deal in deals if query_matches(deal, question)]
+    ranked = sorted(matches, key=lambda d: deal_score(d, question), reverse=True)[:5]
+    if not ranked:
+        return [], "No saved deal clearly matches that request. Try a store, product category, or gift idea."
     summary = "These are the closest matches in your saved deals. Check the original email for exclusions and product prices."
     if budget_value:
         summary += f" Your ${budget_value} budget cannot be verified from a store-wide coupon alone."

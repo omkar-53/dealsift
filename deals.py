@@ -10,7 +10,13 @@ MONEY = re.compile(r"\b(?:save|take|get)\s*\$\s*(\d+(?:\.\d{2})?)\b", re.I)
 CODE = re.compile(r"\b(?:code|coupon|promo(?:\s+code)?)\s*[:\-]?\s*([A-Z0-9]{4,16})\b", re.I)
 MINIMUM = re.compile(r"\b(?:on orders? (?:of|over)|minimum (?:purchase|spend)(?: of)?|spend)\s*\$\s*(\d+(?:\.\d{2})?)", re.I)
 DATE = re.compile(r"\b(?:expir(?:es|y)|ends?|valid (?:until|through)|offer (?:ends|valid until))\s*(?:on\s*)?(?:at\s*)?([A-Za-z]{3,9}\s+\d{1,2}(?:,?\s+\d{4})?|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?)", re.I)
-STOP = {"your", "with", "from", "that", "this", "shop", "sale", "save", "code", "offer", "orders", "today", "free"}
+STOP = {"your", "with", "from", "that", "this", "shop", "sale", "save", "code", "offer", "orders", "today", "free", "under", "below", "less", "than", "want", "need", "buy", "find", "some", "pair", "new", "for", "the", "and"}
+
+
+def query_matches(deal, query):
+    words = [w for w in re.findall(r"[a-z]{3,}", query.lower()) if w not in STOP]
+    haystack = (deal["brand"] + " " + deal["subject"] + " " + deal["detail"]).lower()
+    return sum(word in haystack for word in words)
 
 
 def parse_expiry(text, received):
@@ -74,7 +80,5 @@ def deal_score(deal, query=""):
     score = min(deal.get("percent") or 0, 60) + min(deal.get("amount") or 0, 60) / 2
     if deal.get("minimum"):
         score -= min(deal["minimum"] / 10, 15)
-    words = [w for w in re.findall(r"[a-z]{3,}", query.lower()) if w not in STOP]
-    haystack = (deal["brand"] + " " + deal["subject"] + " " + deal["detail"]).lower()
-    score += 25 * sum(word in haystack for word in words)
+    score += 25 * query_matches(deal, query)
     return score
