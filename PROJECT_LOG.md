@@ -2,11 +2,11 @@
 
 ## Milestone 1 — Project skeleton
 - Goal: A beginner-friendly, dependency-free local Python app.
-- Status: Built.
+- Status: Tested and committed (`9240fe6`).
 
 ## Milestone 2 — Deal feed and Gmail
 - Goal: Extract useful offers, save them, hide expired deals, connect Gmail read-only.
-- Status: Planned.
+- Status: Local feed, sample import, parser, and read-only OAuth code built. Local HTTP paths tested. Live Gmail awaits owner credentials.
 
 ## Milestone 3 — Shopping assistant and handover
 - Goal: Local recommendations, optional low-cost AI, tests, setup documentation.
