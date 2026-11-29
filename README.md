@@ -37,7 +37,7 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-3.1-flash-lite
 ```
 
-Restart the server after saving. The default model was chosen for its limited free tier and low paid token prices on [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing). Check current quotas before enabling billing. **Free-tier Gemini data may be used to improve Google's products.** When enabled, DealSift sends your shopping question and a summary of up to five matching deals: store, subject, offer, code, minimum and expiry. It does not send full email bodies. Leave `GEMINI_API_KEY` blank for fully local use.
+Restart the server after saving. The default model was chosen for its limited free tier and low paid token prices on [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing). Check current quotas before enabling billing. **Free-tier Gemini data may be used to improve Google's products.** Local matching remains the default even with a key. Only when you tick **Use Gemini for this answer** does DealSift send your shopping question and a summary of up to five matching deals: store, subject, offer, code, minimum and expiry. It does not send full email bodies. Leave `GEMINI_API_KEY` blank for fully local use.
 
 The assistant does not know product prices from a store-wide coupon. It will not claim a final purchase fits a budget. Always open the original email and check exclusions, availability and final price.
 

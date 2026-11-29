@@ -109,8 +109,9 @@ const server = createServer(async (request, response) => {
       }
       if (url.pathname === '/assistant') {
         const question = (url.searchParams.get('q') ?? '').slice(0, 500);
-        const result = question ? await recommend(question) : { deals: [], answer: 'Ask about a product or gift to search your active deals.' };
-        const content = `<section class="assistant-box"><h2>What are you shopping for?</h2><form method="get" class="ask"><input name="q" value="${e(question)}" required maxlength="500" placeholder="Running shoes under $120"><button>Find deals</button></form><p class="hint">Uses local matching for free. Add a Gemini API key for a short AI explanation.</p></section>
+        const useAi = url.searchParams.get('ai') === '1';
+        const result = question ? await recommend(question, useAi) : { deals: [], answer: 'Ask about a product or gift to search your active deals.' };
+        const content = `<section class="assistant-box"><h2>What are you shopping for?</h2><form method="get" class="ask"><input name="q" value="${e(question)}" required maxlength="500" placeholder="Running shoes under $120"><button>Find deals</button><label class="ai-choice"><input type="checkbox" name="ai" value="1" ${useAi ? 'checked' : ''}>Use Gemini for this answer</label></form><p class="hint">Local matching is the default. Gemini receives your question and short summaries of matching deals only when you tick the box.</p></section>
           <div class="answer">${e(result.answer)}</div><section class="grid">${result.deals.map(card).join('')}</section>`;
         return send(response, page(content, 'Shopping assistant'));
       }

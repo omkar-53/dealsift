@@ -4,7 +4,7 @@ import type { Deal } from './types.ts';
 
 export type Recommendation = { deals: Deal[]; answer: string };
 
-export async function recommend(question: string): Promise<Recommendation> {
+export async function recommend(question: string, useAi = false): Promise<Recommendation> {
   const active = listDeals();
   if (!active.length) return { deals: [], answer: 'No active deals yet. Load sample deals or sync Gmail first.' };
   const matches = active.filter(deal => queryMatches(deal, question));
@@ -14,7 +14,7 @@ export async function recommend(question: string): Promise<Recommendation> {
   let answer = 'These are the closest matches in your saved deals. Check the original email for exclusions and product prices.';
   if (budget) answer += ` Your $${budget} budget cannot be verified from a store-wide coupon alone.`;
   const key = process.env.GEMINI_API_KEY?.trim();
-  if (key) {
+  if (key && useAi) {
     try { answer = await geminiAnswer(question, deals, key, budget); }
     catch { answer += ' AI wording is temporarily unavailable; local results are shown.'; }
   }
