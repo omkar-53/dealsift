@@ -13,6 +13,6 @@ The project began as a Python prototype in four Git commits. It proved the local
 
 ## GitHub
 
-Repository: https://github.com/omkar-53/email-deal-digest
+Repository: https://github.com/omkar-53/dealsift
 
 Track each completed migration milestone in Git. Personal credentials, tokens, `.env` and the database remain ignored.
