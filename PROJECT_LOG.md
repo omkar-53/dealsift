@@ -1,22 +1,18 @@
-# Build log
+# DealSift build log
 
-## Milestone 1 — Project skeleton
-- Goal: A beginner-friendly, dependency-free local Python app.
-- Status: Tested and committed (`9240fe6`).
+## Original milestones
 
-## Milestone 2 — Deal feed and Gmail
-- Goal: Extract useful offers, save them, hide expired deals, connect Gmail read-only.
-- Status: Local feed, sample import, parser, and read-only OAuth code built. Local HTTP paths tested. Live Gmail awaits owner credentials.
+The project began as a Python prototype in four Git commits. It proved the local feed, Gmail read-only flow design, sample data and shopping assistant. The user then chose **Node.js and TypeScript only**, so the implementation was migrated rather than keeping two backends.
 
-## Milestone 3 — Shopping assistant and handover
-- Goal: Local recommendations, optional low-cost AI, tests, setup documentation.
-- Status: Local recommendations and optional Gemini API code built; parser tests and local HTTP sample flow tested. Live Gemini awaits owner key. README includes start-to-finish setup.
+## TypeScript migration — 2026-11-29
 
-## Verification record (2026-11-29)
-- `python3 -m unittest discover -s tests -v`: 3 passed.
-- Python compile check: passed with a temporary pycache location.
-- Local HTTP: empty state, sample import, active feed, expired/all view, and running-shoes assistant response passed.
-- Gmail OAuth and Gemini: not run; no account credentials or API key are present.
-- GitHub publishing: pushed to `https://github.com/omkar-53/email-deal-digest` on `main`.
+1. **Stack and name:** Chose DealSift; Node 22+, native TypeScript execution, built-in HTTP and SQLite. Added `package.json`, lockfile and strict `tsconfig.json`.
+2. **Feature migration:** Rebuilt the parser, SQLite storage, sample data, Gmail OAuth/sync, local shopping assistant, optional Gemini explanation and web interface in `src/*.ts`. Kept the database schema compatible with saved local data.
+3. **Verification:** `npm run typecheck` passed; `npm test` passed (3 parser tests); local HTTP smoke test passed for home, sample import, active and expired views, and assistant budget response.
+4. **External checks:** Live Gmail and Gemini are pending the owner's OAuth credentials and API key. No external API was called during the local smoke test.
 
-This log records what was actually built and tested. Live Gmail and Gemini checks require the owner's credentials and are recorded separately from local tests.
+## GitHub
+
+Repository: https://github.com/omkar-53/email-deal-digest
+
+Track each completed migration milestone in Git. Personal credentials, tokens, `.env` and the database remain ignored.

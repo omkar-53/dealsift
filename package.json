@@ -1,0 +1,17 @@
+{
+  "name": "dealsift",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local Gmail deal digest and shopping assistant",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "node --experimental-strip-types --experimental-sqlite src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --experimental-sqlite --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

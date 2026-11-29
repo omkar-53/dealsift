@@ -1,81 +1,78 @@
-# Deal Digest
+# DealSift
 
-A small local web app that turns Gmail Promotions emails into a searchable deal feed. It extracts a store, discount, coupon code, minimum order, and expiry date when those details are recognizable. Expired deals leave the active feed automatically. A shopping assistant searches the active deals and can optionally use Gemini to explain the best matches.
+**DealSift** turns Gmail Promotions emails into one useful, searchable deal feed. It extracts the store, discount, coupon code, minimum spend and expiry date when those details are present. Expired deals leave the active feed automatically. The shopping assistant finds matching active deals and can optionally ask Gemini to explain them.
 
-This is a **single-user student project**, built with Python's standard library and SQLite. It runs on your own computer. No paid hosting or Python packages are required.
+This is a local, single-user **Node.js + TypeScript** student project. The runtime uses Node's built-in HTTP server and SQLite, so there is no backend framework or hosted database to set up. Node currently labels type stripping and SQLite experimental; the app requires **Node 22.13 or newer**.
 
-## Try it in two minutes
+## Try it first
 
-1. Install Python 3.9 or newer.
-2. In this folder run `python3 app.py`.
-3. Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
-4. Click **Load sample deals**. These four offers are fictional and labeled as samples.
-5. Open **Shopping assistant** and try `running shoes under $120` or `birthday gift for my sister`.
-6. Use **All, including expired** to see the expired sample. Use **Hide** and **Show** to organize the local feed.
+```bash
+cd /path/to/dealsift
+npm install
+npm run dev
+```
 
-The app creates `data/deals.db` on first use. Stop it with Ctrl+C. The server listens only on `127.0.0.1`; keep it local because there is no user login.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Click **Load sample deals** to add four clearly fictional offers. Try **Shopping assistant** with `running shoes under $120` or `birthday gift for my sister`. The **All, including expired** tab shows an expired sample that is hidden from the active feed. Stop the server with Ctrl+C.
 
-## Connect your Gmail account
+The app creates `data/deals.db` locally. Existing data from the earlier Python version uses the same SQLite schema and remains readable. The server only listens on `127.0.0.1`; it has no user login and should stay on your own computer.
 
-The app uses Google's OAuth consent flow with the **read-only** `gmail.readonly` scope. It never changes, deletes, or archives messages in Gmail.
+## Connect Gmail
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
-2. Under **Google Auth platform**, configure the consent screen. For a personal Gmail account, choose **External**, keep the app in **Testing**, and add your own Gmail address as a test user. Add the Gmail read-only scope under Data Access if requested.
-3. Under **Clients**, create an OAuth client of type **Desktop app**. Download its JSON file and save it in this project folder as `credentials.json`.
-4. Run `python3 app.py`, open the local page, and click **Connect Gmail**. Sign in to your own Google account and approve read-only access. Google redirects back to the local app.
-5. Click **Sync Gmail**. The app scans up to 100 messages from `category:promotions newer_than:90d` and saves recognizable discounts. Press Sync again whenever you want; while the app is running, it also syncs roughly every six hours.
+2. Configure the OAuth consent screen in **Google Auth platform**. For personal Gmail, choose **External**, leave the app in **Testing**, and add your own address as a test user. Add the Gmail read-only scope under Data Access if requested.
+3. Under **Clients**, create an OAuth client of type **Desktop app**. Download the JSON and save it in this folder as `credentials.json`.
+4. Start DealSift with `npm run dev`. Click **Connect Gmail**, sign in, and approve read-only access. Google returns you to `http://127.0.0.1:8000/oauth/callback`.
+5. Click **Sync Gmail**. DealSift scans up to 100 recent messages matching `category:promotions newer_than:90d`. It saves only messages with a recognizable discount. You can sync again manually; while the server stays open it also checks about every six hours.
 
-If Google shows a testing or unverified-app warning, check that you are using the project you created and that your Gmail address is listed as a test user. A testing-mode authorization may expire and require reconnection. The exact redirect callback used by this app is `http://127.0.0.1:8000/oauth/callback` (or your chosen `PORT`). Desktop OAuth clients support loopback redirects. If you change the OAuth scope, remove `data/token.json` and connect again.
+The app asks only for [`gmail.readonly`](https://developers.google.com/workspace/gmail/api/auth/scopes). It **never changes, deletes or archives Gmail messages**. “Hide” and expiry filtering affect only DealSift's feed. If Google rejects sign-in, check that your address is a test user and that you used a Desktop client. Testing-mode authorization may need reconnection later. Use **Disconnect** in the app to delete the local token; you can also revoke access in your Google Account.
 
-Your OAuth client file, access token, and SQLite database are excluded from Git by `.gitignore`. Keep `credentials.json`, `data/token.json`, and `data/deals.db` private. To disconnect, stop the app, delete `data/token.json`, and revoke the app's access in your Google Account permissions. Deleting `data/deals.db` erases saved deals and sample data.
+`credentials.json`, `.env`, `data/token.json` and `data/deals.db` are excluded from Git. Do not commit or share them. Deleting `data/deals.db` removes saved and sample deals.
 
-## Optional AI shopping assistant
+## Optional Gemini explanations
 
-Local matching works without an API key and costs nothing. For better natural-language explanations, create a key in [Google AI Studio](https://aistudio.google.com/apikey), copy `.env.example` to `.env`, and set:
+The shopping assistant's local matching works without an API key. For an AI explanation, get a key from [Google AI Studio](https://aistudio.google.com/apikey), copy `.env.example` to `.env`, and edit it:
 
 ```text
 GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-3.1-flash-lite
 ```
 
-Restart the app. The default model was chosen because Google's [current pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists a limited free tier and low paid token prices. Check your own quota and pricing before enabling billing. **Free-tier Gemini prompts may be used to improve Google's products.** When enabled, the app sends your shopping question and a short summary of at most five matching deals (store, subject, offer, code, minimum, expiry) to Gemini. It does not send the full stored email body. Leave `GEMINI_API_KEY` blank if you want fully local processing.
+Restart the server after saving. The default model was chosen for its limited free tier and low paid token prices on [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing). Check current quotas before enabling billing. **Free-tier Gemini data may be used to improve Google's products.** When enabled, DealSift sends your shopping question and a summary of up to five matching deals: store, subject, offer, code, minimum and expiry. It does not send full email bodies. Leave `GEMINI_API_KEY` blank for fully local use.
 
-The assistant only recommends deals that match words in your request. It cannot know the final product price from a store-wide coupon, so it does not claim that a purchase meets your budget. Open the original email and check exclusions, product availability, and price.
+The assistant does not know product prices from a store-wide coupon. It will not claim a final purchase fits a budget. Always open the original email and check exclusions, availability and final price.
 
-## Beginner-friendly project map
+## Folder guide
 
-| File | What it does |
+| File | Purpose |
 | --- | --- |
-| `app.py` | Local web server, pages, and buttons |
-| `gmail.py` | Google sign-in, token refresh, and read-only message sync |
-| `deals.py` | Small regex rules for offers, codes, dates, and ranking |
-| `storage.py` | SQLite database and local settings |
-| `assistant.py` | Local deal matching and optional Gemini request |
-| `sample_data.py` | Four fictional emails for practice |
-| `static/style.css` | Responsive page styling |
-| `tests/test_deals.py` | Basic parser checks |
-| `PROJECT_LOG.md` | Build milestones and verification |
+| `src/server.ts` | Local pages, forms and scheduled sync |
+| `src/gmail.ts` | Google OAuth, token refresh and read-only Gmail sync |
+| `src/deals.ts` | Offer, code, minimum, date and relevance rules |
+| `src/storage.ts` | SQLite storage and settings |
+| `src/assistant.ts` | Local recommendations and optional Gemini call |
+| `src/sample-data.ts` | Four fictional offers for practice |
+| `src/deals.test.ts` | Parser tests |
+| `src/types.ts` | Shared TypeScript data shapes |
+| `static/style.css` | Responsive design |
+| `PROJECT_LOG.md` | Milestones and verification record |
 
-The flow is: **Gmail or sample emails → `extract_deal()` → SQLite → active feed → shopping assistant**. Open a file and follow the function names. No framework, build step, or deployment service is hidden behind this project.
+The data flow is **Gmail or samples → `extractDeal()` → SQLite → active feed → shopping assistant**. Read one file at a time and follow the function names.
 
-## Run checks
+## Checks
 
 ```bash
-python3 -m unittest discover -s tests -v
+npm run typecheck
+npm test
 ```
 
-Then run the app and test the sample path above. Live Gmail and Gemini calls require your own credentials; they are not covered by the local tests.
+Then run the sample flow in the browser. Tests do not call Gmail or Gemini; live integration needs your own credentials and key.
 
-## Honest limits and next steps
+## Limits and good next steps
 
-- Extraction is deliberately rule-based. It recognizes common **US-dollar** amounts and percent-off text; unusual formats, image-only emails, multiple offers, and complex exclusions can be missed or misread.
-- Missing expiration means **unknown**, not expired. The app hides deals only when it recognized an explicit past date. It does not archive Gmail mail.
-- Relevance is word matching plus a simple discount score. It is useful for a small personal inbox, but it is not a product search engine.
-- The app stores a 500-character cleaned email excerpt locally. Gmail HTML content is stripped to text. Review your database privacy before sharing your computer or backups.
-- The scheduler runs only while `app.py` is open. A hosted, multi-user version would need proper login, encrypted token storage, background jobs, and Google's OAuth verification requirements.
+- Extraction uses small, explainable rules. It handles common percent discounts and **US-dollar** amounts, but can miss image-only emails, several offers in one message and complex exclusions.
+- An unknown expiry stays visible; only a recognized past date hides a deal.
+- Relevance is word matching plus a simple discount score, not a product search engine.
+- DealSift saves a 500-character plain-text email excerpt locally. Review your own data and backups before sharing this computer.
+- Scheduled sync runs only while the local server is open. A hosted multi-user version would need login, encrypted token storage, background jobs and Google OAuth verification.
 
-Good next student improvements: a review/edit button for extracted details, currency support, better coupon terms, and a configurable Gmail search query. Add one change at a time with a test and a Git commit.
-
-## Git history
-
-Each milestone has its own commit. To publish this project after signing in to GitHub, create a repository and push this folder. Keep it private until you have checked the tracked files with `git status` and `git ls-files`; credentials and personal data should never be committed.
+Useful next improvements: edit extracted details, support other currencies, parse more coupon terms and let the user configure the Gmail search. Make each improvement in a small commit with a relevant test.
