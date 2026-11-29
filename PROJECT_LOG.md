@@ -17,6 +17,6 @@
 - Python compile check: passed with a temporary pycache location.
 - Local HTTP: empty state, sample import, active feed, expired/all view, and running-shoes assistant response passed.
 - Gmail OAuth and Gemini: not run; no account credentials or API key are present.
-- GitHub publishing: not run; this repository has no remote configured.
+- GitHub publishing: pushed to `https://github.com/omkar-53/email-deal-digest` on `main`.
 
 This log records what was actually built and tested. Live Gmail and Gemini checks require the owner's credentials and are recorded separately from local tests.
