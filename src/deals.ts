@@ -2,7 +2,7 @@ import type { Deal, Message } from './types.ts';
 
 const percentPattern = /\b(\d{1,2})\s*%\s*off\b/i;
 const moneyPattern = /\b(?:save|take|get)\s*\$\s*(\d+(?:\.\d{2})?)\b/i;
-const codePattern = /\b(?:code|coupon|promo(?:\s+code)?)\s*[:\-]?\s*([A-Z0-9]{4,16})\b/i;
+const codePattern = /\b(?:use|enter|apply)\s+(?:promo\s+|coupon\s+)?code\s*[:\-]?\s*([A-Z0-9]{4,16})\b|\b(?:promo|coupon)\s+code\s*[:\-]\s*([A-Z0-9]{4,16})\b|\bcode\s*[:\-]?\s*([A-Z0-9]*\d[A-Z0-9]*)\b/i;
 const minimumPattern = /\b(?:on orders? (?:of|over)|minimum (?:purchase|spend)(?: of)?|spend)\s*\$\s*(\d+(?:\.\d{2})?)/i;
 const datePattern = /\b(?:expires?|ends?|valid (?:until|through)|offer (?:ends|valid until))\s*(?:on\s*)?(?:at\s*)?(\d{4}-\d{2}-\d{2}|[A-Za-z]{3,9}\s+\d{1,2}(?:,?\s+\d{4})?|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?)/i;
 const stopWords = new Set('your with from that this shop sale save code offer orders today free under below less than want need buy find some pair new for the and my sister'.split(' '));
@@ -55,7 +55,8 @@ export function extractDeal(message: Message): Deal | null {
   const senderName = message.sender.match(/^\s*([^<]+)\s*</)?.[1]?.trim().replace(/^"|"$/g, '');
   const senderEmail = message.sender.match(/<?([^<>\s]+@[^<>\s]+)>?/)?.[1] ?? '';
   const brand = (senderName || senderEmail.split('@')[0].replace(/-/g, ' ') || 'Unknown store').slice(0, 80);
-  const code = text.match(codePattern)?.[1].toUpperCase() ?? null;
+  const codeMatch = text.match(codePattern);
+  const code = (codeMatch?.[1] ?? codeMatch?.[2] ?? codeMatch?.[3])?.toUpperCase() ?? null;
   const minimum = text.match(minimumPattern)?.[1];
   return {
     messageId: message.id,

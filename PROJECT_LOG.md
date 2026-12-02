@@ -33,6 +33,14 @@ The project began as a Python prototype in four Git commits. It proved the local
 - Removed sample cards automatically after a successful Gmail sync so live results are clear. Credentials, the token, the Gemini key and the SQLite database remain Git-ignored.
 - `npm run typecheck` and `npm test` passed after the integration.
 
+## Quick-glance UI — 2026-12-02
+
+- Reworked the feed into compact, responsive deal cards with store, offer, deadline, code and minimum visible immediately. Moved long email excerpts into expandable details.
+- Added working Active, Expiring soon, Has code, Hidden and All deals filters. Search retains the selected filter. Simplified the assistant page and clarified that Gemini is opt-in.
+- Tightened coupon parsing after live data revealed ordinary words mistaken for codes; corrected 12 bad local extracts without changing Gmail messages. Added a regression test.
+- Verified the live saved data through local HTTP: 41 active, 7 expiring soon and 44 total. Rechecked type checking and all four tests after the parser fix.
+- The local Gmail token was absent during this UI check, so reconnecting is needed before another sync; saved deals and the UI continue to work.
+
 ## GitHub
 
 Repository: https://github.com/omkar-53/dealsift

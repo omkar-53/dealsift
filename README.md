@@ -2,6 +2,8 @@
 
 **DealSift** turns Gmail Promotions emails into one useful, searchable deal feed. It extracts the store, discount, coupon code, minimum spend and expiry date when those details are present. Expired deals leave the active feed automatically. The shopping assistant finds matching active deals and can optionally ask Gemini to explain them.
 
+The feed has quick filters for active deals, offers expiring within seven days, deals with codes, hidden deals and the full saved list. Each card puts the offer and deadline first; open **Offer details** for the email excerpt. Search keeps the selected filter.
+
 This is a local, single-user **Node.js + TypeScript** student project. The runtime uses Node's built-in HTTP server and SQLite, so there is no backend framework or hosted database to set up. Node currently labels type stripping and SQLite experimental; the app requires **Node 22.13 or newer**.
 
 ## Try it first

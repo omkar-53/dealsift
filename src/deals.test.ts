@@ -21,6 +21,15 @@ test('ignores email without discount', () => {
     body: 'Track your package.', received: new Date() }), null);
 });
 
+test('does not mistake ordinary words after code for coupons', () => {
+  const deal = extractDeal({ id: '3', sender: 'shop@test.com', subject: '50% off today',
+    body: 'Review the code below to learn more. Use code SAVE50 at checkout.', received: new Date() });
+  assert.equal(deal?.code, 'SAVE50');
+  const withoutCoupon = extractDeal({ id: '4', sender: 'shop@test.com', subject: '50% off today',
+    body: 'Read the code review below.', received: new Date() });
+  assert.equal(withoutCoupon?.code, null);
+});
+
 test('parses relative and ISO expiry', () => {
   const received = new Date('2026-11-29T00:00:00Z');
   assert.equal(parseExpiry('Ends tomorrow', received), '2026-11-30');

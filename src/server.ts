@@ -28,17 +28,27 @@ function e(value: unknown): string {
 }
 
 function card(deal: Deal): string {
-  const expired = Boolean(deal.expires && deal.expires < new Date().toISOString().slice(0, 10));
+  const today = new Date().toISOString().slice(0, 10);
+  const expired = Boolean(deal.expires && deal.expires < today);
   const status = expired ? 'Expired' : deal.hidden ? 'Hidden' : 'Active';
+  const daysLeft = deal.expires ? Math.ceil((Date.parse(`${deal.expires}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000) : null;
+  const deadline = daysLeft === null ? 'Date not found' : daysLeft < 0 ? 'Expired' : daysLeft === 0 ? 'Ends today' : daysLeft === 1 ? 'Ends tomorrow' : daysLeft <= 7 ? `Ends in ${daysLeft} days` : `Ends ${deal.expires}`;
   const link = deal.sourceUrl
     ? `<a href="${e(deal.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open original email ↗</a>`
     : '<span class="muted">Sample deal</span>';
   return `<article class="deal"><div class="deal-top"><span class="brand">${e(deal.brand)}</span><span class="badge ${status.toLowerCase()}">${status}</span></div>
-    <h3>${e(deal.offer)}</h3><p class="subject">${e(deal.subject)}</p><p class="detail">${e(deal.detail || deal.subject)}</p>
-    <div class="facts"><span>Code: <strong>${e(deal.code) || 'None found'}</strong></span>
-    <span>Minimum: <strong>${deal.minimum ? '$' + e(deal.minimum) : 'Not found'}</strong></span>
-    <span>Expires: <strong>${e(deal.expires) || 'Not found'}</strong></span></div>
+    <div class="offer-row"><h3>${e(deal.offer)}</h3><span class="deadline ${daysLeft !== null && daysLeft <= 2 && daysLeft >= 0 ? 'urgent' : ''}">${e(deadline)}</span></div>
+    <p class="subject">${e(deal.subject)}</p>
+    <div class="facts"><span>CODE <strong>${e(deal.code) || 'No code found'}</strong></span><span>MINIMUM <strong>${deal.minimum ? '$' + e(deal.minimum) : 'Not found'}</strong></span></div>
+    <details><summary>Offer details</summary><p>${e(deal.detail || deal.subject)}</p></details>
     <div class="card-actions">${link}<form method="post" action="/hide"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${e(deal.messageId)}"><input type="hidden" name="hidden" value="${deal.hidden ? '0' : '1'}"><button class="text-button">${deal.hidden ? 'Show' : 'Hide'}</button></form></div></article>`;
+}
+
+function feedUrl(filter: string, query: string): string {
+  const params = new URLSearchParams();
+  if (filter !== 'active') params.set('filter', filter);
+  if (query) params.set('q', query);
+  return '/' + (params.size ? `?${params}` : '');
 }
 
 function page(content: string, title = 'DealSift', notice = ''): string {
@@ -46,10 +56,11 @@ function page(content: string, title = 'DealSift', notice = ''): string {
   const last = getSetting('last_sync');
   const sync = connected ? `<form method="post" action="/sync"><input type="hidden" name="csrf" value="${csrf}"><button>Sync Gmail</button></form>` : '';
   const connect = hasCredentials() && !connected ? '<a class="button secondary" href="/connect">Connect Gmail</a>' : '';
-  const disconnectButton = connected ? `<form method="post" action="/disconnect"><input type="hidden" name="csrf" value="${csrf}"><button class="secondary">Disconnect</button></form>` : '';
+  const disconnectButton = connected ? `<form method="post" action="/disconnect"><input type="hidden" name="csrf" value="${csrf}"><button class="quiet-button">Disconnect</button></form>` : '';
+  const samples = connected ? '' : `<form method="post" action="/demo"><input type="hidden" name="csrf" value="${csrf}"><button class="secondary">Load sample deals</button></form>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)}</title><link rel="stylesheet" href="/static/style.css"></head>
-  <body><header><div class="wrap header"><div><a class="logo" href="/">✉ DealSift</a><p class="tagline">Promotional emails, made useful.</p></div><nav><a href="/">Deals</a><a href="/assistant">Shopping assistant</a><a href="/about">How it works</a></nav></div></header>
-  <main class="wrap"><div class="intro"><div><span class="eyebrow">LOCAL STUDENT PROJECT</span><h1>${e(title)}</h1><p>One place for offers, codes, minimums and dates. Always check the source email before buying.</p></div><div class="connection"><span class="connection-status">● ${connected ? 'Gmail connected' : 'Gmail not connected'}</span><small>${last ? 'Last sync: ' + e(last.slice(0, 16).replace('T', ' ')) + ' UTC' : 'No Gmail sync yet'}</small><div class="actions">${sync}${connect}${disconnectButton}<form method="post" action="/demo"><input type="hidden" name="csrf" value="${csrf}"><button class="secondary">Load sample deals</button></form></div></div></div>
+  <body><header><div class="wrap header"><div><a class="logo" href="/">✉ DealSift</a><p class="tagline">Your offers, minus the inbox clutter.</p></div><nav aria-label="Main navigation"><a href="/" ${title === 'DealSift' ? 'aria-current="page"' : ''}>Deals</a><a href="/assistant" ${title === 'Shopping assistant' ? 'aria-current="page"' : ''}>Shopping assistant</a><a href="/about" ${title === 'How it works' ? 'aria-current="page"' : ''}>How it works</a></nav></div></header>
+  <main class="wrap"><div class="intro"><div><span class="eyebrow">YOUR PERSONAL DEAL INBOX</span><h1>${e(title === 'DealSift' ? 'Deals worth a look' : title)}</h1><p>${title === 'DealSift' ? 'The useful bits from your Promotions inbox, all in one place.' : 'Find useful offers in the emails you already have.'}</p></div><div class="connection"><span class="connection-status">● ${connected ? 'Gmail connected' : 'Gmail not connected'}</span><small>${last ? 'Last synced ' + e(last.slice(0, 16).replace('T', ' ')) + ' UTC' : 'No Gmail sync yet'}</small><div class="actions">${sync}${connect}${samples}${disconnectButton}</div></div></div>
   ${notice ? `<div class="notice">${e(notice)}</div>` : ''}${content}</main><footer class="wrap">Built with Node.js + TypeScript + SQLite · Gmail access is read-only · Data stays on this computer</footer></body></html>`;
 }
 
@@ -98,21 +109,30 @@ const server = createServer(async (request, response) => {
         return redirect(response, '/?notice=Gmail+connected.+Click+Sync+Gmail+to+import+deals.');
       }
       if (url.pathname === '/') {
-        const include = url.searchParams.get('show') === 'all';
+        const requestedFilter = url.searchParams.get('filter') ?? (url.searchParams.get('show') === 'all' ? 'all' : 'active');
+        const filter = ['active', 'soon', 'code', 'hidden', 'all'].includes(requestedFilter) ? requestedFilter : 'active';
         const query = (url.searchParams.get('q') ?? '').slice(0, 100);
-        const deals = listDeals(include, query).sort((a, b) => dealScore(b) - dealScore(a));
+        const today = new Date().toISOString().slice(0, 10);
+        const soon = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+        const deals = listDeals(filter === 'all' || filter === 'hidden', query)
+          .filter(deal => filter === 'soon' ? Boolean(deal.expires && deal.expires >= today && deal.expires <= soon) : filter === 'code' ? Boolean(deal.code) : filter === 'hidden' ? deal.hidden : true)
+          .sort((a, b) => filter === 'soon' ? (a.expires ?? '').localeCompare(b.expires ?? '') : dealScore(b) - dealScore(a));
         const active = listDeals().length;
-        const content = `<section class="toolbar"><div><h2>${active} active deal${active === 1 ? '' : 's'}</h2><p>Expired offers are hidden automatically from this feed.</p></div><form method="get" class="search"><input name="q" value="${e(query)}" placeholder="Search stores or offers"><button>Search</button></form></section>
-          <div class="tabs"><a class="${include ? '' : 'selected'}" href="/">Active</a><a class="${include ? 'selected' : ''}" href="/?show=all">All, including expired</a></div>
-          <section class="grid">${deals.map(card).join('') || '<div class="empty"><h3>No deals here yet</h3><p>Load the sample deals, or connect Gmail and sync your Promotions folder.</p></div>'}</section>`;
+        const filters = [['active', 'Active'], ['soon', 'Expiring soon'], ['code', 'Has code'], ['hidden', 'Hidden'], ['all', 'All deals']]
+          .map(([id, label]) => `<a class="${filter === id ? 'selected' : ''}" ${filter === id ? 'aria-current="page"' : ''} href="${e(feedUrl(id, query))}">${label}</a>`).join('');
+        const content = `<section class="toolbar"><div><h2>${active} active deal${active === 1 ? '' : 's'}</h2><p>Expired offers leave the active feed automatically.</p></div><a class="assistant-link" href="/assistant">Need something specific? Ask the assistant →</a></section>
+          <form method="get" class="search"><label class="sr-only" for="deal-search">Search stores or offers</label><input id="deal-search" name="q" value="${e(query)}" placeholder="Search stores, products, or offers"><input type="hidden" name="filter" value="${e(filter)}"><button>Search</button></form>
+          <div class="tabs" aria-label="Deal filters">${filters}</div>
+          <p class="results-count">${deals.length} ${filter === 'all' ? 'saved' : filter === 'hidden' ? 'hidden' : 'matching'} deal${deals.length === 1 ? '' : 's'}</p>
+          <section class="grid">${deals.map(card).join('') || '<div class="empty"><h3>Nothing here yet</h3><p>Try another filter or search. New offers will appear after your next Gmail sync.</p></div>'}</section>`;
         return send(response, page(content, 'DealSift', url.searchParams.get('notice') ?? ''));
       }
       if (url.pathname === '/assistant') {
         const question = (url.searchParams.get('q') ?? '').slice(0, 500);
         const useAi = url.searchParams.get('ai') === '1';
         const result = question ? await recommend(question, useAi) : { deals: [], answer: 'Ask about a product or gift to search your active deals.' };
-        const content = `<section class="assistant-box"><h2>What are you shopping for?</h2><form method="get" class="ask"><input name="q" value="${e(question)}" required maxlength="500" placeholder="Running shoes under $120"><button>Find deals</button><label class="ai-choice"><input type="checkbox" name="ai" value="1" ${useAi ? 'checked' : ''}>Use Gemini for this answer</label></form><p class="hint">Local matching is the default. Gemini receives your question and short summaries of matching deals only when you tick the box.</p></section>
-          <div class="answer">${e(result.answer)}</div><section class="grid">${result.deals.map(card).join('')}</section>`;
+        const content = `<section class="assistant-box"><h2>What are you shopping for?</h2><p>Search the offers already in your inbox.</p><form method="get" class="ask"><label class="sr-only" for="shopping-question">Shopping question</label><input id="shopping-question" name="q" value="${e(question)}" required maxlength="500" placeholder="Running shoes under $120"><button>Find deals</button><label class="ai-choice"><input type="checkbox" name="ai" value="1" ${useAi ? 'checked' : ''}>Use Gemini to explain these matches</label></form><p class="hint">Search stays on this computer by default. Gemini receives your question and short deal summaries only if selected.</p></section>
+          ${question ? `<div class="answer">${e(result.answer)}</div><p class="results-count">${result.deals.length} matching deal${result.deals.length === 1 ? '' : 's'}</p><section class="grid">${result.deals.map(card).join('')}</section>` : '<div class="empty"><h3>Start with what you need</h3><p>Try “running shoes under $120” or “birthday gift”.</p></div>'}`;
         return send(response, page(content, 'Shopping assistant'));
       }
       if (url.pathname === '/about') {
