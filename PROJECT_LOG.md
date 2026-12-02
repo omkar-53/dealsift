@@ -25,6 +25,14 @@ The project began as a Python prototype in four Git commits. It proved the local
 - Prepared the OAuth branding form for DealSift with an External testing audience and the owner's support/contact email.
 - Added an explicit per-query Gemini checkbox so imported Gmail deal summaries stay local by default.
 
+## Live Gmail verification — 2026-12-02
+
+- Created a local Desktop OAuth client in the existing Google Cloud project, enabled Gmail API, and connected the owner's account with `gmail.readonly`.
+- Synced up to 100 recent Promotions messages. The local database contains 44 extracted Gmail deals; 41 were active on the verification date. The feed and source links loaded over local HTTP.
+- Checked the shopping assistant with a running-shoes budget query. It returned local results without enabling Gemini for inbox data.
+- Removed sample cards automatically after a successful Gmail sync so live results are clear. Credentials, the token, the Gemini key and the SQLite database remain Git-ignored.
+- `npm run typecheck` and `npm test` passed after the integration.
+
 ## GitHub
 
 Repository: https://github.com/omkar-53/dealsift

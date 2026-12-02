@@ -26,6 +26,10 @@ export function saveDeal(deal: Deal): void {
     deal.code, deal.minimum, deal.expires, deal.received, deal.detail, deal.sourceUrl);
 }
 
+export function removeSamples(): void {
+  db.prepare("DELETE FROM deals WHERE message_id LIKE 'demo-%'").run();
+}
+
 function fromRow(row: Record<string, unknown>): Deal {
   return {
     messageId: String(row.message_id), brand: String(row.brand), subject: String(row.subject),

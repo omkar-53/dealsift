@@ -22,7 +22,7 @@ The app creates `data/deals.db` locally. Existing data from the earlier Python v
 2. Configure the OAuth consent screen in **Google Auth platform**. For personal Gmail, choose **External**, leave the app in **Testing**, and add your own address as a test user. Add the Gmail read-only scope under Data Access if requested.
 3. Under **Clients**, create an OAuth client of type **Desktop app**. Download the JSON and save it in this folder as `credentials.json`.
 4. Start DealSift with `npm run dev`. Click **Connect Gmail**, sign in, and approve read-only access. Google returns you to `http://127.0.0.1:8000/oauth/callback`.
-5. Click **Sync Gmail**. DealSift scans up to 100 recent messages matching `category:promotions newer_than:90d`. It saves only messages with a recognizable discount. You can sync again manually; while the server stays open it also checks about every six hours.
+5. Click **Sync Gmail**. DealSift scans up to 100 recent messages matching `category:promotions newer_than:90d`. It saves only messages with a recognizable discount and removes sample cards after a successful sync. You can sync again manually; while the server stays open it also checks about every six hours.
 
 The app asks only for [`gmail.readonly`](https://developers.google.com/workspace/gmail/api/auth/scopes). It **never changes, deletes or archives Gmail messages**. “Hide” and expiry filtering affect only DealSift's feed. If Google rejects sign-in, check that your address is a test user and that you used a Desktop client. Testing-mode authorization may need reconnection later. Use **Disconnect** in the app to delete the local token; you can also revoke access in your Google Account.
 

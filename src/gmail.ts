@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, chmodSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { extractDeal } from './deals.ts';
-import { dataDir, saveDeal, setSetting } from './storage.ts';
+import { dataDir, removeSamples, saveDeal, setSetting } from './storage.ts';
 import type { Message } from './types.ts';
 
 const scope = 'https://www.googleapis.com/auth/gmail.readonly';
@@ -139,6 +139,7 @@ export async function syncGmail(limit = 100): Promise<{ scanned: number; importe
     }
     page = listing.nextPageToken;
   } while (page && scanned < limit);
+  removeSamples();
   setSetting('last_sync', new Date().toISOString());
   return { scanned, imported };
 }
