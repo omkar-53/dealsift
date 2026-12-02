@@ -41,6 +41,12 @@ The project began as a Python prototype in four Git commits. It proved the local
 - Verified the live saved data through local HTTP: 41 active, 7 expiring soon and 44 total. Rechecked type checking and all four tests after the parser fix.
 - The local Gmail token was absent during this UI check, so reconnecting is needed before another sync; saved deals and the UI continue to work.
 
+## Viewer cleanup — 2026-12-02
+
+- Reduced the viewer to a short header, connection control, search, filters and cards. Removed promotional copy, stack text, repeated counts and empty labels on deals.
+- Cards now show codes, minimums and deadlines only when known. Kept the details expansion, Gmail source link, hide action and optional Gemini disclosure.
+- Checked the running viewer at narrow width with saved Gmail deals. Type checking and all four parser tests passed.
+
 ## GitHub
 
 Repository: https://github.com/omkar-53/dealsift
