@@ -52,6 +52,11 @@ The project began as a Python prototype in four Git commits. It proved the local
 - Replaced the green palette with Gmail-like light blue, white, gray and blue accents. Switched to an Arial/Roboto font stack and simpler rounded controls.
 - Kept the same pages and actions. Checked the live saved-deal view at narrow width and reran TypeScript checks and all four tests.
 
+## Coupon card format — 2026-12-02
+
+- Put detected coupon codes in a separate blue strip, kept minimum spend distinct, and preserved “up to” in percentage headlines when the email subject says it.
+- Checked the live Has code view with two saved code deals and reran type checking and tests.
+
 ## GitHub
 
 Repository: https://github.com/omkar-53/dealsift

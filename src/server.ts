@@ -36,11 +36,14 @@ function card(deal: Deal): string {
   const link = deal.sourceUrl
     ? `<a href="${e(deal.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open original email ↗</a>`
     : '<span class="muted">Sample deal</span>';
-  const facts = [deal.code ? `<span>Code <strong>${e(deal.code)}</strong></span>` : '', deal.minimum ? `<span>Minimum <strong>$${e(deal.minimum)}</strong></span>` : ''].join('');
+  const isUpTo = deal.percent !== null && new RegExp(`\\bup to\\s+${deal.percent}\\s*%`, 'i').test(deal.subject);
+  const offer = isUpTo ? `Up to ${deal.offer}` : deal.offer;
+  const coupon = deal.code ? `<div class="coupon"><span>Coupon code</span><strong>${e(deal.code)}</strong></div>` : '';
+  const minimum = deal.minimum ? `<p class="minimum">Minimum spend: <strong>$${e(deal.minimum)}</strong></p>` : '';
   return `<article class="deal"><div class="deal-top"><span class="brand">${e(deal.brand)}</span>${status ? `<span class="badge ${status.toLowerCase()}">${status}</span>` : ''}</div>
-    <div class="offer-row"><h3>${e(deal.offer)}</h3>${deadline ? `<span class="deadline ${daysLeft !== null && daysLeft <= 2 ? 'urgent' : ''}">${e(deadline)}</span>` : ''}</div>
+    <div class="offer-row"><h3>${e(offer)}</h3>${deadline ? `<span class="deadline ${daysLeft !== null && daysLeft <= 2 ? 'urgent' : ''}">${e(deadline)}</span>` : ''}</div>
     <p class="subject">${e(deal.subject)}</p>
-    ${facts ? `<div class="facts">${facts}</div>` : ''}
+    ${coupon}${minimum}
     <details><summary>Details</summary><p>${e(deal.detail || deal.subject)}</p></details>
     <div class="card-actions">${link}<form method="post" action="/hide"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${e(deal.messageId)}"><input type="hidden" name="hidden" value="${deal.hidden ? '0' : '1'}"><button class="text-button">${deal.hidden ? 'Show' : 'Hide'}</button></form></div></article>`;
 }

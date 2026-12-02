@@ -58,6 +58,10 @@ button:hover, .button:hover { background: #1765c9; color: #fff; text-decoration:
 .deadline { color: #5f6368; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .deadline.urgent { background: #fce8e6; color: #b3261e; border-radius: 8px; padding: 5px 8px; }
 .subject { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 12px; color: #3c4043; font-size: 14px; line-height: 1.45; }
+.coupon { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; padding: 10px 12px; background: #e8f0fe; border: 1px dashed #9bbcf1; border-radius: 10px; color: #174ea6; font-size: 12px; font-weight: 600; }
+.coupon strong { font-size: 15px; letter-spacing: .04em; overflow-wrap: anywhere; text-align: right; }
+.minimum { color: #5f6368; font-size: 12px; margin: 0 0 8px; }
+.minimum strong { color: #202124; }
 .facts { display: flex; flex-wrap: wrap; gap: 16px; border-top: 1px solid #edf0f5; border-bottom: 1px solid #edf0f5; padding: 10px 0; }
 .facts span { color: #5f6368; font-size: 12px; }
 .facts strong { color: #202124; margin-left: 4px; }
