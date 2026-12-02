@@ -47,6 +47,11 @@ The project began as a Python prototype in four Git commits. It proved the local
 - Cards now show codes, minimums and deadlines only when known. Kept the details expansion, Gmail source link, hide action and optional Gemini disclosure.
 - Checked the running viewer at narrow width with saved Gmail deals. Type checking and all four parser tests passed.
 
+## Gmail-style visual pass — 2026-12-02
+
+- Replaced the green palette with Gmail-like light blue, white, gray and blue accents. Switched to an Arial/Roboto font stack and simpler rounded controls.
+- Kept the same pages and actions. Checked the live saved-deal view at narrow width and reran TypeScript checks and all four tests.
+
 ## GitHub
 
 Repository: https://github.com/omkar-53/dealsift
